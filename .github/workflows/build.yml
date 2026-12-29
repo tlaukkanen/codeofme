@@ -1,4 +1,4 @@
-name: Build static blog
+name: Build and publish static blog
 on:
   push:
     branches: [main]
@@ -7,6 +7,11 @@ on:
 
 permissions:
   contents: read
+
+# Serialize main builds so an older build cannot deploy after a newer one.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'codeofme-production' || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -33,3 +38,37 @@ jobs:
         with:
           name: codeofme
           path: public/
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    permissions: {}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: codeofme
+          path: public/
+      - name: Publish to Nginx over SSH
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${DEPLOY_HOST:?Missing DEPLOY_HOST}" "${DEPLOY_USER:?Missing DEPLOY_USER}"
+          : "${DEPLOY_SSH_KEY:?Missing DEPLOY_SSH_KEY}" "${DEPLOY_KNOWN_HOSTS:?Missing DEPLOY_KNOWN_HOSTS}"
+          test -s public/index.html
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$ssh_dir/key"
+          chmod 600 "$ssh_dir/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          unset DEPLOY_SSH_KEY
+          export RSYNC_RSH="ssh -i $ssh_dir/key -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ssh_dir/known_hosts"
+          rsync -rcp --chmod=D755,F644 --delay-updates --delete-delay \
+            public/ "$DEPLOY_USER@$DEPLOY_HOST:public/"

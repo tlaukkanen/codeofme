@@ -43,9 +43,35 @@ hugo --cleanDestinationDir --printPathWarnings --panicOnWarning
 python3 scripts/check.py
 ```
 
-The optional check uses the Python 3 standard library to verify local links, the sitemap, search index and feeds. GitHub Actions runs these commands on pull requests and pushes to `main`, then packages the contents of `public/` as the **codeofme** artifact.
+The check uses the Python 3 standard library to verify local links, the sitemap, search index and feeds. [GitHub Actions](.github/workflows/build.yml) builds, checks and uploads the **codeofme** artifact on pull requests, manual runs and pushes to `main`. Only a successful push build on `main` publishes that artifact to the server.
 
-Serve the **contents of `public/`** at the root of `https://www.codeof.me/`. For automatic publishing, connect the repository’s `main` branch to a static host, select Hugo 0.173.2, use the Hugo build command above and set the output directory to `public`. The workflow itself only builds and checks. It has no deployment credentials.
+### One-time setup for Nginx in Docker
+
+1. On the host, install `rsync` and create a dedicated SSH user with write access to `/srv/codeofme/public`. Keep this directory exclusive to the Hugo site. The workflow removes files there that are absent from the new build. Keep Ghost data, TLS keys and Nginx configuration elsewhere.
+2. Generate a dedicated key pair on a trusted machine with `ssh-keygen -t ed25519 -N '' -f ~/.ssh/codeofme-deploy`. Add the public key to the deploy user's `~/.ssh/authorized_keys` with the following prefix on the same line. Check the path with `command -v rrsync`. This restricts the key to uploads under `/srv/codeofme` and maps the workflow's `public/` destination to `/srv/codeofme/public/`.
+
+   ```text
+   restrict,command="/usr/bin/rrsync -wo /srv/codeofme" ssh-ed25519 AAAA… codeofme-deploy
+   ```
+
+3. In the repository's [production environment](https://github.com/tlaukkanen/codeofme/settings/environments), allow deployments from `main` and configure these values. The host must accept SSH on port 22 from GitHub-hosted runners.
+
+   | Type | Name | Value |
+   | --- | --- | --- |
+   | Variable | `DEPLOY_HOST` | Server hostname or IPv4 address |
+   | Variable | `DEPLOY_USER` | Dedicated SSH username |
+   | Secret | `DEPLOY_SSH_KEY` | Full contents of the private key file |
+   | Secret | `DEPLOY_KNOWN_HOSTS` | A line containing the exact `DEPLOY_HOST` value, a space and the contents of the server's `/etc/ssh/ssh_host_ed25519_key.pub`, read from a trusted server console |
+
+4. Push to `main` and verify the deployed files before switching traffic. Mount the directory read-only in the Nginx service, for example `/srv/codeofme/public:/var/www/codeofme:ro`. Use the following directives in the `www.codeof.me` server block in place of the Ghost proxy when ready to switch. Subsequent deployments update the mounted files without restarting Docker or Nginx.
+
+   ```nginx
+   root /var/www/codeofme;
+   index index.html;
+   error_page 404 /404.html;
+   location = /rss/ { return 301 /rss.xml; }
+   location / { try_files $uri $uri/ =404; }
+   ```
 
 ## Switch from Ghost
 
