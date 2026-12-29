@@ -1,0 +1,4 @@
+{{- $feed := partial "feed.xml" . -}}
+{{- $legacy := resources.FromString "rss/index.html" $feed -}}
+{{- $legacy.Publish -}}
+{{- $feed | safeHTML -}}

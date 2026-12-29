@@ -1,0 +1,20 @@
+{{ define "main" }}
+  {{ $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+  {{ with index $posts 0 }}
+    <article class="feature">
+      <div>
+        <div class="eyebrow">{{ partial "icon.html" "star" }}{{ if .Params.featured }}Featured{{ else }}Latest{{ end }} post</div>
+        <h1><a href="{{ .RelPermalink }}">{{ .Params.shortTitle | default .Title }}</a></h1>
+        <p>{{ .Params.lead | default .Description }}</p>
+        {{ partial "meta.html" . }}
+        <a class="button" href="{{ .RelPermalink }}">Read post {{ partial "icon.html" "arrow" }}</a>
+      </div>
+      {{ if .Params.cover }}
+        <a class="feature-photo" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+          {{ partial "cover.html" (dict "post" . "width" 1360 "priority" true) }}
+        </a>
+      {{ end }}
+    </article>
+  {{ end }}
+  {{ partial "collection.html" (dict "title" "Recent posts" "posts" (after 1 $posts) "home" true) }}
+{{ end }}

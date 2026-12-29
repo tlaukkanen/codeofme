@@ -1,0 +1,9 @@
+{{ if and (hasPrefix .Destination "/") (not (fileExists (printf "static%s" .Destination))) }}
+  {{ errorf "Missing image %s in %s" .Destination .Page.File.Path }}
+{{ end }}
+{{ if .IsBlock }}<figure>{{ end }}
+  <a href="{{ .Destination }}"><img loading="lazy" src="{{ .Destination }}" alt="{{ .PlainText }}"></a>
+  {{ if .IsBlock }}
+    {{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}
+  </figure>
+{{ end }}

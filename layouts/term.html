@@ -1,0 +1,3 @@
+{{ define "main" }}
+  {{ partial "collection.html" (dict "title" .Title "posts" .RegularPages.ByDate.Reverse "term" true) }}
+{{ end }}

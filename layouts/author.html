@@ -1,0 +1,4 @@
+{{ define "main" }}
+  <div class="author">{{ .Content }}</div>
+  {{ partial "collection.html" (dict "title" .Title "posts" (where site.RegularPages "Section" "posts").ByDate.Reverse) }}
+{{ end }}

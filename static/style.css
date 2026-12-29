@@ -1,0 +1,227 @@
+@font-face {
+  font-family: "Space Grotesk";
+  src: url(/fonts/space-grotesk.woff2) format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url(/fonts/inter.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #1b1c1c;
+  --paper: #fcfbf8;
+  --rust: #b84116;
+  --orange: #f65b20;
+  --muted: #656661;
+  --line: #deddd7;
+  --heading: "Space Grotesk", sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box }
+body {
+  color: var(--ink);
+  background: var(--paper);
+  margin: 0;
+  font: 16px/1.6 Inter, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+.wrap { width: min(1160px, 88%); margin-inline: auto }
+main { flex: 1 }
+img, svg { display: block; max-width: 100% }
+img { height: auto }
+a { color: inherit; text-decoration: none }
+a:hover, button:hover, summary:hover { color: var(--rust) }
+button, summary { cursor: pointer; color: inherit; font: inherit }
+button { border: 0; background: none; padding: 0 }
+[hidden] { display: none !important }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px }
+.skip { position: fixed; top: -5em; background: white; padding: 10px }
+.skip:focus { top: 0; z-index: 3 }
+h1, h2, h3 { font-family: var(--heading); line-height: 1.12; letter-spacing: -.045em; margin: 0; text-wrap: balance; overflow-wrap: anywhere }
+
+.masthead { border-bottom: 1px solid var(--line) }
+.bar, .brand, .bar nav, .tools, .footer, .footer div { display: flex; align-items: center }
+.bar { height: 85px; gap: 34px }
+.brand { font: 700 30px/1 var(--heading); letter-spacing: -.065em; margin-right: auto }
+.brand img { margin-right: 11px }
+.brand span { color: var(--orange) }
+.bar nav { gap: 32px; font-size: 15px; font-weight: 550 }
+.bar nav a { position: relative; padding-block: 6px }
+.bar [aria-current]::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  inset: auto 0 0;
+  background: var(--orange);
+}
+.tools { gap: 20px; border-left: 1px solid var(--line); padding-left: 31px }
+.tools > *, .views button, dialog button { display: grid; place-items: center; min-width: 26px; min-height: 28px }
+.footer { border-top: 1px solid var(--line); justify-content: space-between; padding-block: 32px; margin-top: 80px; color: var(--muted); font-size: 14px }
+.footer div { gap: 22px; flex-wrap: wrap }
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 53%;
+  align-items: center;
+  gap: 4.5%;
+  padding: clamp(36px, 4vw, 60px) 0;
+  border-bottom: 1px solid var(--line);
+}
+.feature:not(:has(.feature-photo)) { grid-template-columns: 1fr }
+.eyebrow, .category {
+  font: 600 13px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .075em;
+}
+.eyebrow { display: flex; gap: 10px; align-items: center }
+.eyebrow svg { color: var(--orange); width: 23px; height: 23px }
+.feature h1 { font-size: clamp(46px, 4.85vw, 65px); margin: 20px 0 16px; line-height: 1.04; letter-spacing: -.064em }
+.feature p { font-size: clamp(17px, 1.46vw, 20px); line-height: 1.55; max-width: 41ch; color: #525452; margin: 0 0 20px; letter-spacing: -.015em }
+.meta { display: flex; align-items: center; color: var(--muted); font-size: 14px; gap: 11px }
+.meta span { display: flex; align-items: center; gap: inherit }
+.meta span::before { content: ""; background: #979991; width: 3px; height: 3px; border-radius: 50% }
+.button {
+  margin-top: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+  background: var(--ink);
+  border-radius: 8px;
+  padding: 13px 22px;
+}
+.button:hover { background: var(--rust); color: white }
+.feature-photo, .photo { display: block; overflow: hidden; border-radius: 14px; aspect-ratio: 1.44; background: #efeee9 }
+.feature-photo img, .photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease }
+.feature-photo img { object-position: center 53% }
+@media (prefers-reduced-motion: no-preference) {
+  .feature-photo:hover img, .photo:hover img { transform: scale(1.035) }
+}
+
+.collection-head { display: flex; align-items: center; gap: 16px; margin: 44px 0 26px }
+.collection-head :is(h1, h2) { font-size: clamp(28px, 2.7vw, 36px); margin-right: auto }
+.collection-head h1 { font-size: clamp(32px, 4vw, 50px) }
+details { position: relative }
+summary, .views { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; height: 39px }
+summary { font-size: 14px; font-weight: 500; gap: 18px; padding: 0 13px; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary svg { width: 16px }
+details[open] svg { transform: rotate(180deg) }
+.topics {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 6px;
+  min-width: 190px;
+  font-size: 14px;
+  box-shadow: 0 8px 26px #221b1012;
+}
+.topics a { display: flex; justify-content: space-between; padding: 8px; border-radius: 5px }
+.topics span { color: var(--muted) }
+.topics a:hover, #results a:hover { background: #f7f5ef }
+.views { padding: 3px; gap: 2px }
+.views button { width: 33px; height: 31px; border-radius: 5px; color: var(--muted) }
+.views [aria-pressed=true] { color: white; background: var(--ink) }
+.views button:hover { color: var(--orange) }
+.posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 46px 28px }
+.photo { aspect-ratio: 1.62; border-radius: 10px; margin-bottom: 20px }
+.category { color: var(--rust); font-size: 12px }
+.category:hover { text-decoration: underline }
+.card h2 { font-size: clamp(22px, 2vw, 26px); line-height: 1.2; margin: 6px 0 12px; letter-spacing: -.038em }
+.card .meta { font-size: 13px }
+.posts.list { display: block }
+.list .card { display: flex; gap: 26px; align-items: center; padding: 22px 0; border-top: 1px solid var(--line) }
+.list .photo { width: 19%; flex: none; margin: 0 }
+.author { margin: 48px 0 -28px; color: var(--muted) }
+
+.prose { max-width: 720px; margin: clamp(40px, 5vw, 78px) auto 0; font-size: 18px; line-height: 1.78; overflow-wrap: anywhere }
+.prose header { margin-bottom: 38px }
+.prose h1 { font-size: clamp(35px, 4.3vw, 54px); text-wrap: pretty; margin-block: 16px 22px }
+.prose :is(h2,h3) { font-size: 31px; margin: 1.6em 0 .6em }
+.prose h3 { font-size: 26px }
+.tags, .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px }
+.byline { font-size: 14px; font-weight: 600 }
+.byline .meta { font-weight: 400 }
+:is(.prose p, .prose li, .author) a { color: var(--rust); text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px }
+.prose li { margin-block: .4em }
+.prose ul, .prose ol { padding-left: 1.4em }
+.prose blockquote { border-left: 3px solid var(--orange); margin: 2em 0; padding: .3em 1.3em; background: #f5f2eb; font-size: .94em }
+.prose figure { margin: 2em 0 }
+.prose img { margin: auto; border-radius: 8px; max-height: 80vh; width: auto }
+.prose .cover { margin-inline: max(-8vw, -105px) }
+.cover img { max-height: none; width: 100%; max-width: 100%; object-fit: contain }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2em }
+.gallery figure { margin: 0 }
+video, iframe { width: 100%; aspect-ratio: 16/9; border: 0; border-radius: 8px; display: block; margin-top: 32px }
+figcaption, .prose :is(video,iframe,.gallery) + p { font-size: .8em; margin-top: 10px; text-align: center; color: var(--muted) }
+pre, code { font: .9em/1.6 var(--mono) }
+pre { overflow: auto; padding: 20px; border-radius: 10px }
+p code { background: #edece7; padding: 2px 6px; border-radius: 4px }
+.adjacent { margin-top: 50px; border-top: 1px solid var(--line); padding-top: 28px; display: flex; gap: 8% }
+.adjacent a { font: 600 18px/1.4 var(--heading); max-width: 46% }
+.adjacent small { display: block; color: var(--muted); margin-bottom: 8px }
+.adjacent a:last-child:not(:only-child) { text-align: right }
+dialog { width: min(580px, 94%); margin-top: 12vh; padding: 0; border: none; border-radius: 14px; color: inherit; background: var(--paper) }
+dialog::backdrop { background: #13161277 }
+dialog form { display: flex; padding: 16px 22px; gap: 16px; align-items: center; border-bottom: 1px solid var(--line) }
+dialog input { font: inherit; border: none; background: transparent; flex: 1; min-width: 0 }
+#results { overflow: auto; max-height: 57vh; padding: 12px; font-size: 15px }
+#results a { display: block; padding: 12px }
+body:has(dialog[open]) { overflow: hidden }
+
+@media (max-width: 1000px) {
+  .wrap { width: 91% }
+  .feature { grid-template-columns: minmax(0, 1fr) 48% }
+  .feature-photo { aspect-ratio: 1.14 }
+  .posts { gap: 36px 20px }
+  .prose .cover { margin-inline: 0 }
+}
+@media (max-width: 760px) {
+  .bar { height: 70px; gap: 22px }
+  .brand { font-size: 24px }
+  .brand img { width: 32px; margin-right: 7px }
+  .bar nav { gap: 18px; font-size: 14px }
+  .tools { padding-left: 20px }
+  .tools .social { display: none }
+  .feature { display: flex; flex-direction: column-reverse; gap: 25px; padding: 26px 0 32px; align-items: stretch }
+  .feature-photo { aspect-ratio: 1.44 }
+  .feature h1 { font-size: clamp(38px, 8.5vw, 52px); margin: 14px 0 10px }
+  .feature p { max-width: none; margin-bottom: 14px }
+  .button { margin-top: 21px; padding: 11px 18px }
+  .posts { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .collection-head { margin: 32px 0 20px; gap: 10px }
+  .collection-head h1 { font-size: 28px }
+  .list .photo { width: 27%; aspect-ratio: 1.1 }
+  .list .card { gap: 14px }
+  .list h2 { font-size: 18px }
+  .footer { flex-direction: column-reverse; gap: 15px; margin-top: 52px }
+  .footer div { justify-content: center; gap: 14px }
+  .prose { font-size: 17px }
+}
+@media (max-width: 560px) {
+  .wrap { width: 90% }
+  .tools { padding-left: 0; border: 0 }
+  .tools .social, .bar nav a:first-child, .views { display: none }
+  .bar { gap: 14px }
+  .bar nav { gap: 14px; font-size: 13px }
+  .brand { font-size: 22px }
+  .brand img { width: 28px }
+  .posts { grid-template-columns: minmax(0, 1fr) }
+  .photo { margin-bottom: 12px }
+  summary { gap: 8px; padding: 0 10px; font-size: 13px }
+  .prose h1 { font-size: 34px }
+  .byline { gap: 4px 14px }
+  .eyebrow { font-size: 12px }
+  .eyebrow svg { width: 19px; height: 19px }
+}

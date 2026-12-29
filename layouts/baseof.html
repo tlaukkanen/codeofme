@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{ $title := cond .IsHome site.Title (printf "%s · %s" .Title site.Title) }}
+  {{ $description := .Description | default site.Params.description }}
+  <title>{{ $title }}</title>
+  <meta name="description" content="{{ $description }}">
+  <meta name="author" content="{{ site.Params.author }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="/rss.xml">
+  <meta property="og:site_name" content="{{ site.Title }}">
+  <meta property="og:title" content="{{ $title }}">
+  <meta property="og:description" content="{{ $description }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:type" content="{{ if and .IsPage (eq .Section "posts") }}article{{ else }}website{{ end }}">
+  <meta property="og:image" content="{{ .Params.cover | default "/content/images/2022/12/20211227_122320_edited--Medium--4.jpg" | absURL }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.png">
+  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="/"><img src="/content/images/2022/12/codeofme_logo_no_text---Copy.png" alt="" width="39" height="39">codeof<span>.</span>me</a>
+      <nav aria-label="Main">
+        <a href="/" {{ if .IsHome }}aria-current="page"{{ end }}>Blog</a>
+        <a href="/archive/" {{ if .IsSection }}aria-current="page"{{ end }}>Archive</a>
+        <a href="/about/" {{ if eq .RelPermalink "/about/" }}aria-current="page"{{ end }}>About</a>
+      </nav>
+      <div class="tools">
+        <a class="social" href="{{ site.Params.github }}" aria-label="GitHub">{{ partial "icon.html" "github" }}</a>
+        <a class="social" href="/rss.xml" aria-label="RSS feed">{{ partial "icon.html" "rss" }}</a>
+        <button id="search" aria-label="Search posts" aria-haspopup="dialog" hidden>{{ partial "icon.html" "search" }}</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap">{{ block "main" . }}{{ end }}</main>
+  <footer class="wrap footer">
+    <span>© {{ now.Year }} <a href="/author/tommi/">{{ site.Params.author }}</a></span>
+    <div>
+      <a href="{{ site.Params.github }}">GitHub</a>
+      <a href="{{ site.Params.mastodon }}" rel="me">Mastodon</a>
+      <a href="https://www.linkedin.com/in/tlaukkanen/">LinkedIn</a>
+      <a href="https://www.youtube.com/@TommiTheMaker">YouTube</a>
+      <a href="/rss.xml">RSS</a>
+    </div>
+  </footer>
+  <dialog aria-label="Search posts">
+    <form method="dialog">
+      {{ partial "icon.html" "search" }}
+      <input type="search" placeholder="Search posts…" aria-label="Search posts" autofocus>
+      <button aria-label="Close search">{{ partial "icon.html" "close" }}</button>
+    </form>
+    <div id="results" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

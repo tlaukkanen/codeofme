@@ -1,0 +1,33 @@
+{{ $term := .term }}
+<div class="collection-head">
+  {{ if .home }}<h2>{{ .title }}</h2>{{ else }}<h1>{{ .title }}</h1>{{ end }}
+  <details>
+    <summary>{{ if $term }}Topics{{ else }}All topics{{ end }} {{ partial "icon.html" "down" }}</summary>
+    <div class="topics">
+      <a href="/archive/">All topics</a>
+      {{ range site.Taxonomies.tags.Alphabetical }}
+        <a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <span>{{ .Count }}</span></a>
+      {{ end }}
+    </div>
+  </details>
+  <div class="views" role="group" aria-label="Post layout" hidden>
+    <button aria-pressed="true" aria-label="Grid view">{{ partial "icon.html" "grid" }}</button>
+    <button aria-pressed="false" aria-label="List view">{{ partial "icon.html" "list" }}</button>
+  </div>
+</div>
+<div class="posts">
+  {{ range .posts }}
+    <article class="card">
+      {{ if .Params.cover }}
+        <a href="{{ .RelPermalink }}" class="photo" aria-hidden="true" tabindex="-1">
+          {{ partial "cover.html" (dict "post" . "width" 800) }}
+        </a>
+      {{ end }}
+      <div>
+        {{ with index (.GetTerms "tags") 0 }}<a class="category" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+        <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        {{ partial "meta.html" . }}
+      </div>
+    </article>
+  {{ end }}
+</div>

@@ -1,0 +1,39 @@
+baseURL = 'https://www.codeof.me/'
+title = 'codeof.me'
+locale = 'en'
+enableRobotsTXT = true
+
+[params]
+  author = 'Tommi Laukkanen'
+  description = 'The Digital Artisan: Tommi Laukkanen - Engineer, Developer, Maker, and Technology Enthusiast'
+  github = 'https://github.com/tlaukkanen'
+  mastodon = 'https://fosstodon.org/@tlaukkanen'
+
+[permalinks.page]
+  posts = '/:slugorfilename/'
+[permalinks.section]
+  posts = '/archive/'
+[taxonomies]
+  tag = 'tags'
+[permalinks.term]
+  tags = '/tag/:slug/'
+
+[outputs]
+  home = ['HTML', 'RSS', 'JSON']
+  section = ['HTML']
+  taxonomy = ['HTML']
+  term = ['HTML']
+[outputFormats.RSS]
+  baseName = 'rss'
+
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
+[markup.goldmark.extensions.typographer]
+  disable = true
+[markup.highlight]
+  style = 'monokailight'
+
+# Make the originals available at their historical URLs and to Hugo's image processor.
+[[module.mounts]]
+  source = 'static/content/images'
+  target = 'assets/content/images'

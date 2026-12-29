@@ -1,0 +1,32 @@
+{{ define "main" }}
+  {{ $post := eq .Section "posts" }}
+  <article class="prose">
+    <header>
+      {{ if $post }}
+        <div class="tags">
+          {{ range .GetTerms "tags" }}<a class="category" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+        </div>
+      {{ end }}
+      <h1>{{ .Title }}</h1>
+      {{ if $post }}
+        <div class="byline">
+          <a href="/author/tommi/">{{ site.Params.author }}</a>
+          {{ partial "meta.html" . }}
+        </div>
+      {{ end }}
+    </header>
+    {{ if .Params.cover }}
+      <figure class="cover">
+        {{ partial "cover.html" (dict "post" . "width" 1440 "priority" true) }}
+        {{ with .Params.caption }}<figcaption>{{ . }}</figcaption>{{ end }}
+      </figure>
+    {{ end }}
+    {{ .Content }}
+    {{ if $post }}
+      <nav class="adjacent" aria-label="More posts">
+        {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>← Older post</small>{{ .Title }}</a>{{ end }}
+        {{ with .NextInSection }}<a href="{{ .RelPermalink }}"><small>Newer post →</small>{{ .Title }}</a>{{ end }}
+      </nav>
+    {{ end }}
+  </article>
+{{ end }}

@@ -1,0 +1,12 @@
+{{ $post := .post }}
+{{ $image := resources.Get (strings.TrimPrefix "/" $post.Params.cover) }}
+{{ if not $image }}
+  {{ errorf "Missing cover %s for %s" $post.Params.cover $post.File.Path }}
+{{ else }}
+  {{ if and (ne $image.MediaType.SubType "svg") (gt $image.Width .width) }}
+    {{ $image = $image.Resize (printf "%dx webp q86" .width) }}
+  {{ end }}
+  <img src="{{ $image.RelPermalink }}" alt="{{ $post.Params.caption | default $post.Title }}"
+       {{ if .priority }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}
+       {{ if ne $image.MediaType.SubType "svg" }}width="{{ $image.Width }}" height="{{ $image.Height }}"{{ end }}>
+{{ end }}
